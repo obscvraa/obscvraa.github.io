@@ -9,13 +9,15 @@ tags: [tryhackme, injectics, web, linux, nmap, gobuster, feroxbuster, dirsearch,
 
 # Injectics — SQL Injection, Stacked SQLi e SSTI no Twig
 
-Nesta room do **TryHackMe**, temos uma aplicação web com uma tabela de países e medalhas. O objetivo, como o próprio nome sugere, é procurar pontos de injeção e entender como entradas manipuladas podem comprometer uma aplicação — e, neste caso, permitir a execução de comandos no servidor.
+Nesta room temos uma aplicação web com uma tabela de países e medalhas. O objetivo, como o próprio nome sugere, é procurar vulnerabilidades de injeção e entender como entradas manipuladas podem comprometer uma aplicação.
 
-Comecei com **SQL Injection (SQLi)** no login, usei uma **Stacked SQLi** para acionar um mecanismo de recuperação de credenciais e terminei explorando uma **SSTI (Server-Side Template Injection)** no Twig.
+Um resumo do fluxo e das vulnerabilidades:
 
-> **Aviso:** este walkthrough documenta um laboratório autorizado do TryHackMe. Os endereços, as contas e as flags pertencem à VM da room. **Contém spoilers e as duas flags.**
->
-> **Nota técnica:** Twig é um **template engine para PHP**, não um ORM. Aqui encontramos duas classes distintas de vulnerabilidades: SQLi nas consultas ao banco e SSTI na renderização dos templates.
+- **SQL Injection (SQLi)** no login
+- **Stacked SQLi** para acionar um mecanismo de recuperação de credenciais
+- **SSTI (Server-Side Template Injection)** no Twig
+
+> **Aviso:** este walkthrough documenta um laboratório autorizado.
 
 ## Técnicas exploradas
 
@@ -39,15 +41,12 @@ Comecei com **SQL Injection (SQLi)** no login, usei uma **Stacked SQLi** para ac
 6. [Acesso administrativo e versão do Twig](#admin)
 7. [SSTI no perfil e RCE](#ssti)
 8. [Leitura da flag em /flags/](#flags)
-9. [Aprendizados, correções e referências](#licoes)
 
 <a id="recon"></a>
 
 ## 1. Reconhecimento e enumeração
 
 Como sempre, comecei tentando entender o host. Usei o Nmap para verificar os serviços e, em seguida, aproveitei a room para experimentar três ferramentas de enumeração de diretórios: **Gobuster, Feroxbuster e Dirsearch**.
-
-Os IPs do TryHackMe mudam quando a máquina é reiniciada. Para reproduzir os comandos, basta trocar `<IP_ALVO>` pelo IP atual:
 
 ~~~bash
 TARGET="<IP_ALVO>"
@@ -64,8 +63,6 @@ feroxbuster -u "http://$TARGET/" -w big.txt \
 dirsearch -u "http://$TARGET/" \
   -e php,html,js,txt,bak,zip,sql -r -t 10
 ~~~
-
-Não é obrigatório usar as três em toda room; aqui eu queria comparar o comportamento e os resultados delas.
 
 Entre as descobertas, algumas chamaram a atenção:
 
@@ -174,8 +171,6 @@ A parte depois de `-- ` vira comentário; o banco deixa de avaliar a condição 
 
 E funcionou: consegui entrar no `/dashboard.php` sem conhecer a senha do usuário.
 
-> **Aprendizado:** alterar a requisição no Burp não “quebra” o JavaScript; apenas evita depender da validação que o navegador faria antes do envio. A falha real acontece quando o **servidor** monta SQL usando entrada não parametrizada.
-
 <a id="mail"></a>
 
 ## 4. mail.log: a pista para o superadmin
@@ -248,8 +243,6 @@ rank=5&country=Spain&gold=1;DROP TABLE users;-- -&silver=21&bronze=1
 
 O ponto central é que o `;` permitiu separar instruções. Isso caracteriza **Stacked SQL Injection**, também chamada de *SQLi com consultas empilhadas*.
 
-> **Cuidado com uma interpretação comum:** não dá para afirmar, sem ver o código PHP, que “o front validou apenas o 1 e ignorou o restante”. O que observamos foi que a entrada chegou a um contexto capaz de executar outra **instrução SQL**. Não era uma segunda instrução PHP.
-
 A aplicação retornou:
 
 ~~~text
@@ -274,7 +267,7 @@ THM{INJECTICS_ADMIN_PANEL_007}
 
 Passei algum tempo testando o painel e analisando os campos. Depois lembrei de conferir as dependências da aplicação — **façam isso antes, kkkk**.
 
-Na enumeração, eu já tinha encontrado `/composer.lock`. Esse arquivo registra as dependências instaladas pelo Composer, gerenciador de pacotes PHP. Não é um arquivo específico de ORM.
+Na enumeração, eu já tinha encontrado `/composer.lock`. Esse arquivo registra as dependências instaladas pelo Composer, gerenciador de pacotes PHP.
 
 Consultei o pacote Twig:
 
@@ -338,8 +331,6 @@ O texto `Array` aparece porque a expressão do Twig também produz um array, enq
 
 **Agora tínhamos RCE (Remote Code Execution)** como `www-data`, usuário do processo web.
 
-> **Diferença importante:** a SQLi abriu o caminho até o superadmin. **A execução de comandos veio da SSTI no Twig**, não diretamente da SQL Injection. São falhas diferentes que se encadearam na exploração.
-
 <a id="flags"></a>
 
 ## 8. Leitura da flag em /flags/
@@ -375,76 +366,3 @@ THM{5735172b6c147f4dd649872f73e0fdea}
 **Segunda flag capturada!**
 
 O detalhe interessante é que um **403 no HTTP não garante que o arquivo esteja protegido contra outros vetores**. O Apache bloqueava a listagem direta do diretório, mas o processo PHP, executado como `www-data`, conseguia ler aquele arquivo pelo sistema operacional.
-
-<a id="licoes"></a>
-
-## 9. Aprendizados, correções e referências
-
-A exploração completa ficou assim:
-
-~~~text
-Nmap + Gobuster + Feroxbuster + Dirsearch
-                  |
-                  v
-     index.php / script.js / mail.log
-                  |
-                  v
-          SQLi no formulário
-                  |
-                  v
-         Bypass -> Dashboard
-                  |
-                  v
-      Stacked SQLi no campo gold
-                  |
-                  v
-          DROP TABLE users
-                  |
-                  v
-   InjecticsService restaura credenciais
-                  |
-                  v
-        Login como superadmin
-                  |
-                  v
-      composer.lock -> Twig 2.14.0
-                  |
-                  v
-        SSTI em update_profile.php
-                  |
-                  v
-     CVE-2022-23614 -> passthru
-                  |
-                  v
-           RCE como www-data
-                  |
-                  v
-            flags/*.txt
-~~~
-
-Os principais pontos que levo desta room:
-
-- **Não confiar em filtros no JavaScript:** requisições podem ser modificadas antes de chegar ao servidor;
-- **Ler comentários, logs e arquivos de dependência:** `mail.log` e `composer.lock` foram decisivos;
-- **Identificar o contexto de cada parâmetro:** `gold=10+5` foi uma pista útil, enquanto os testes no `rank` se comportaram de outro jeito;
-- **Distinguir SQLi de SSTI:** a primeira manipulou consultas SQL; a segunda executou expressões no Twig;
-- **Não confundir bloqueio HTTP com permissão de arquivo:** o diretório `/flags/` estava bloqueado na web, mas podia ser lido via RCE.
-
-Em uma aplicação real, as correções envolveriam **consultas parametrizadas**, validação no servidor, proibição de *multi-statements* quando desnecessários, remoção de logs e credenciais expostos, atualização do Twig e tratamento de entradas como **dados**, nunca como código de template. Também é importante limitar as permissões do processo web.
-
-### Referências
-
-- [TryHackMe — Injectics](https://tryhackme.com/room/injectics)
-- [Twig — aviso de segurança sobre o filtro sort (CVE-2022-23614)](https://symfony.com/blog/twig-security-release-disallow-non-closures-in-the-sort-filter)
-- [GitHub Advisory — CVE-2022-23614](https://github.com/advisories/GHSA-5mv2-rx3q-4w2v)
-- [OWASP — SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
-
-### Outros walkthroughs relacionados
-
-- [Silent Monitor — SQLi, Command Injection e KeePass até root]({{ '/notes/silent-monitor-sqli-command-injection-keepass-root/' | relative_url }})
-- [Operation Promotion — SQLi, IDOR, RCE e sudo find]({{ '/notes/operation-promotion-sqli-idor-rce-bcrypt-sudo-find/' | relative_url }})
-- [NexusCorp — do reconhecimento ao root]({{ '/notes/nexuscorp-do-recon-ao-root/' | relative_url }})
-
----
-
-*Mais um laboratório concluído e documentado. O que mais me chamou a atenção foi a sequência: uma informação vazada em um log, combinada com SQLi, abriu o acesso administrativo; uma segunda falha no Twig permitiu sair da aplicação e executar comandos no servidor.*
