@@ -612,3 +612,10 @@
 - termo: "RBAC"
   categoria: "Segurança em IA"
   descricao: "Role-Based Access Control: permissões atribuídas conforme papéis definidos."
+- termo: "SSTI"
+  categoria: "Pentest"
+  descricao: "Server-Side Template Injection: vulnerabilidade em que uma entrada controlada pelo usuário é interpretada como expressão ou código por um mecanismo de templates no servidor."
+  aliases: ["Server-Side Template Injection", "Template Injection"]
+- termo: "Twig"
+  categoria: "Desenvolvimento Web"
+  descricao: "Mecanismo de templates para PHP, usado para renderizar páginas com dados dinâmicos. Não é um ORM."
