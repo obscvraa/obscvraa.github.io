@@ -3,7 +3,7 @@ layout: post
 title: "Injectics — SQL Injection, Stacked SQLi e SSTI no Twig"
 description: "Walkthrough da room Injectics (TryHackMe): enumeração web, bypass de login, Stacked SQL Injection, restauração de credenciais, SSTI no Twig e execução de comandos como www-data."
 date: 2026-11-30
-categories: [walkthrough]
+categories: [writeup]
 tags: [tryhackme, injectics, web, linux, nmap, gobuster, feroxbuster, dirsearch, burp-suite, sql-injection, stacked-sqli, authentication-bypass, information-disclosure, twig, ssti, cve-2022-23614, rce, php]
 ---
 
