@@ -490,3 +490,30 @@ a.tag:hover { border-color: var(--accent); color: var(--accent); }
   .nav { gap: 13px; }
   .archive-results .section-heading { margin-bottom: 12px; }
 }
+
+/* 12 / Atmosfera noturna — camada decorativa, sem bloquear a leitura. */
+body { isolation: isolate; background: #090709; }
+.ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 88% 10%,#3c14211d,transparent 43%),linear-gradient(180deg,#0e090e,#080608 70%); }
+.ambient-moon { position: absolute; top: 72px; right: clamp(12px,3.5vw,68px); width: clamp(96px,15vw,205px); aspect-ratio: 1; border-radius: 50%; background: url("../images/brand/moon.svg") center/contain no-repeat; opacity: .33; }
+.ambient-fog { position: absolute; inset: 0; background: url("../images/brand/fog.svg") center bottom/cover no-repeat; opacity: .28; }
+.topbar { background: #0a080be8; }
+.topbar-inner { min-height: 52px; }
+.brand { font-size: 17px; }
+.main-content:has(.notes-intro) { padding-top: 17px; }
+.notes-intro { display: block; margin: 0 0 13px; }
+.identity-lockup { gap: 13px; min-height: 86px; }
+.mascot { width: 82px; height: 82px; object-fit: contain; mix-blend-mode: screen; flex: 0 0 auto; }
+.identity-lockup h1 { font-size: clamp(25px,3.4vw,36px); letter-spacing: .07em; }
+.identity-copy .motto { margin: 4px 0 3px; font-size: 10px; }
+.identity-copy .notes-description { margin: 0; font-size: 13px; }
+.notes-search { padding-block: 8px; }
+.archive-results { margin-top: 21px; }
+@media (max-width:650px) {
+  .topbar-inner { min-height: 48px; padding-block: 9px; }
+  .main-content:has(.notes-intro) { padding-top: 13px; }
+  .mascot { width: 66px; height: 66px; }
+  .identity-lockup { min-height: 72px; gap: 10px; }
+  .ambient-moon { top: 90px; opacity: .23; }
+  .ambient-fog { opacity: .19; }
+}
+@media print { .ambient { display: none; } }

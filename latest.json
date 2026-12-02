@@ -3,7 +3,8 @@ layout: null
 permalink: /latest.json
 ---
 {
-  "source": "obscvraa.github.io",
+  "source": "OBSCVЯA",
+  "site": {{ '/' | absolute_url | jsonify }},
   "posts": [
     {% for post in site.posts limit: 3 %}
     {

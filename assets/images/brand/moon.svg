@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<radialGradient id="halo"><stop stop-color="#b76879" stop-opacity=".12"/><stop offset=".72" stop-color="#95616a" stop-opacity=".05"/><stop offset="1" stop-color="#643a46" stop-opacity="0"/></radialGradient>
+<radialGradient id="disc" cx=".35" cy=".32" r=".78"><stop stop-color="#d6bcc4"/><stop offset=".62" stop-color="#8d707c"/><stop offset="1" stop-color="#3a2533"/></radialGradient>
+<clipPath id="clip"><circle cx="120" cy="120" r="88"/></clipPath>
+<filter id="terrain"><feTurbulence type="fractalNoise" baseFrequency=".033 .045" numOctaves="5" seed="19"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".38"/></feComponentTransfer><feBlend in="SourceGraphic" mode="multiply"/></filter>
+</defs><circle cx="120" cy="120" r="120" fill="url(#halo)"/>
+<g clip-path="url(#clip)"><circle cx="120" cy="120" r="88" fill="url(#disc)"/><g opacity=".23" fill="#392a39"><path d="M48 73Q83 55 104 81T146 92Q171 112 154 129T118 155Q78 149 74 125T48 73Z"/><path d="M144 47Q183 45 199 82L186 112 164 105 153 81Z"/><path d="M57 165Q85 141 101 170T142 193L113 218 62 206Z"/></g><circle cx="120" cy="120" r="88" fill="transparent" filter="url(#terrain)"/></g><circle cx="120" cy="120" r="88" fill="none" stroke="#c1a1ae" stroke-opacity=".17"/></svg>

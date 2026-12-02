@@ -20,7 +20,7 @@ layout: default
   <div class="article-footer">
     <div class="tag-list">{% for tag in page.tags %}<a class="tag" href="{{ '/' | relative_url }}?tag={{ tag | downcase | url_encode }}">#{{ tag | escape }}</a>{% endfor %}</div>
     <p>Material educacional. Reproduza técnicas apenas em ambientes próprios ou autorizados.</p>
-    <div class="article-actions"><a class="btn quiet" href="{{ '/' | relative_url }}">← Voltar às notas</a><a class="btn quiet" href="https://github.com/obscvraa/obscvra.github.io/issues/new">Sugerir correção ↗</a></div>
+    <div class="article-actions"><a class="btn quiet" href="{{ '/' | relative_url }}">← Voltar às notas</a><a class="btn quiet" href="{{ site.github.repository_url | default: 'https://github.com/obscvraa/obscvraa.github.io' }}/issues/new">Sugerir correção ↗</a></div>
   </div>
   </article>
 </div>

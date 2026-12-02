@@ -23,4 +23,12 @@ jobs:
           test -f _site/arquivo/index.html
           test -f _site/assets/css/style.css
           test -f _site/assets/js/archive.js
+          test -f _site/glossario/index.html
+          for asset in icon-32.png icon-192.png mascot-head.webp mascot-claw.webp banner.jpg moon.svg fog.svg; do
+            test -s "_site/assets/images/brand/$asset"
+          done
+          grep -q 'Um espaço para minhas anotações e guias' _site/index.html
+          grep -q 'mascot-head.webp' _site/index.html
           python3 -m json.tool _site/latest.json >/dev/null
+          node --check assets/js/archive.js
+          node --check assets/js/glossary.js

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><defs>
+<filter id="haze" x="-20%" y="-70%" width="140%" height="240%"><feTurbulence type="fractalNoise" baseFrequency=".003 .011" numOctaves="4" seed="23" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="125" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="29"/></filter>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#9d8b99" stop-opacity=".12"/><stop offset="1" stop-color="#8b7989" stop-opacity="0"/></linearGradient>
+</defs><g fill="url(#mist)" filter="url(#haze)"><path d="M-100 394Q210 304 480 440T1050 397T1550 400L1550 545Q1150 505 760 548T-100 560Z"/><path d="M-100 656Q220 538 480 638T1050 646T1550 590L1550 840Q1190 754 800 800T-100 830Z"/><path d="M-100 825Q190 690 520 780T1030 776T1550 755L1550 1000H-100Z"/></g></svg>
