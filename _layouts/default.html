@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080f12">
+  <meta name="theme-color" content="#0a080b">
   <meta name="description" content="{{ page.description | default: site.description | escape }}">
   <meta property="og:title" content="{{ page.title | default: site.title | escape }}">
   <meta property="og:description" content="{{ page.description | default: site.description | escape }}">
@@ -21,20 +21,20 @@
   <!-- Links fixos: apenas início, arquivo único e GitHub. -->
   <header class="topbar">
     <div class="shell topbar-inner">
-      <a class="brand" href="{{ '/' | relative_url }}" aria-label="redp4w, início"><span class="prompt">&gt;_</span> red<span class="brand-red">p4w</span><span class="brand-tail"> / notes</span></a>
+      <a class="brand" href="{{ '/' | relative_url }}" aria-label="OBSCVЯA, início"><span class="prompt">&gt;_</span><span>obscvra<span class="brand-tail">/notes</span></span></a>
       <nav class="nav" aria-label="Navegação principal">
         <a href="{{ '/' | relative_url }}" {% if page.url == '/' %}aria-current="page"{% endif %}>Notas</a>
         <a href="{{ '/glossario/' | relative_url }}" {% if page.url == '/glossario/' %}aria-current="page"{% endif %}>Glossário</a>
-        <a href="https://github.com/redp4w" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/obscvraa" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
     </div>
   </header>
   <main class="shell main-content" id="main">{{ content }}</main>
   <footer class="shell footer">
-    <span><span class="prompt">$</span> learn --investigate --document --defend</span>
-    <span><a href="https://github.com/redp4w">Perfil GitHub</a> <span class="divider-mark">/</span> <a href="https://tryhackme.com/p/probablyacat">TryHackMe</a></span>
+    <span>OBSCVЯA <span class="divider-mark">/</span> SOLVE ET COAGULA</span>
+    <span><a href="https://github.com/obscvraa">Perfil GitHub</a> <span class="divider-mark">/</span> <a href="https://tryhackme.com/p/probablyacat">TryHackMe</a></span>
   </footer>
   <!-- Arquivo de dados gerado pelo Jekyll a partir de _data/glossary.yml. -->
-  <script defer src="{{ '/assets/js/glossary.js' | relative_url }}" data-glossary-url="{{ '/assets/data/glossary.json' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/glossary.js' | relative_url }}" data-glossary-url="{{ '/assets/data/glossary.json' | relative_url }}" data-glossary-page="{{ '/glossario/' | relative_url }}"></script>
 </body>
 </html>

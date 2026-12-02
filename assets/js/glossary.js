@@ -152,7 +152,7 @@
       cat.textContent = entry.categoria || "Glossário";
       title.textContent = entry.termo;
       desc.textContent = entry.descricao;
-      more.href = "/glossario/?q=" + encodeURIComponent(entry.termo);
+      more.href = (script.dataset.glossaryPage || "/glossario/") + "?q=" + encodeURIComponent(entry.termo);
       if (typeof entry.link==="string" && /^https?:\/\//i.test(entry.link)) {
         external.href=entry.link; external.hidden=false;
       } else {external.removeAttribute("href");external.hidden=true;}

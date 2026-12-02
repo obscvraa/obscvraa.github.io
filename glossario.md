@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Glossário técnico"
-description: "Dicionário de redes, Active Directory, pentest, Windows, Linux e SOC usado automaticamente nos walkthroughs do redp4w."
+description: "Dicionário de redes, Active Directory, pentest, Windows, Linux e SOC usado automaticamente nos artigos de OBSCVЯA."
 permalink: /glossario/
 ---
 
@@ -9,7 +9,7 @@ permalink: /glossario/
   <div class="glossary-header">
     <span class="section-number">REFERENCE / KNOWLEDGE BASE</span>
     <h1 id="glossary-title">Glossário técnico</h1>
-    <p>Definições rápidas dos termos que aparecem nos meus estudos. O mesmo dicionário alimenta os popups dos walkthroughs: adiciono um conceito aqui e ele passa a funcionar também nos posts antigos.</p>
+    <p>Definições rápidas dos termos que aparecem nos meus estudos. O mesmo dicionário alimenta os popups dos artigos: adiciono um conceito aqui e ele passa a funcionar também nos posts antigos.</p>
     <p class="glossary-hint">Nos artigos, passe o mouse, use <kbd>Tab</kbd> ou toque na palavra sublinhada para ver sua definição.</p>
   </div>
 

@@ -1,6 +1,6 @@
 ---
 layout: archive
 title: Notas
-description: Registros de estudo, labs e pesquisa em segurança.
+description: Minhas anotações, writeups e guias de segurança da informação.
 permalink: /
 ---

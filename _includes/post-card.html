@@ -6,5 +6,5 @@
   <div class="post-meta"><span class="status-dot" aria-hidden="true"></span>{{ include.post.date | date: '%d.%m.%Y' }}<span class="meta-separator">/</span>{{ include.post.categories.first | default: 'notas' | escape }}</div>
   <h3><a href="{{ include.post.url | relative_url }}">{{ include.post.title | escape }} <span aria-hidden="true">↗</span></a></h3>
   <p>{{ include.post.description | default: include.post.excerpt | strip_html | normalize_whitespace | truncate: 160 | escape }}</p>
-  <div class="tag-list">{% for tag in include.post.tags limit: 4 %}<span class="tag">#{{ tag | escape }}</span>{% endfor %}</div>
+  <div class="tag-list">{% for tag in include.post.tags limit: 4 %}<a class="tag" href="{{ '/' | relative_url }}?tag={{ tag | downcase | url_encode }}">#{{ tag | escape }}</a>{% endfor %}</div>
 </article>

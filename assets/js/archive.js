@@ -1,106 +1,61 @@
-/* Busca local por notas: facetas, sinônimos e filtros compartilháveis via URL. */
+/* Busca por título, descrição e tags; filtro único por tag e URL compartilhável. */
 (() => {
   'use strict';
   const search = document.getElementById('post-search');
   const grid = document.getElementById('archive-grid');
   const count = document.getElementById('result-count');
   const empty = document.getElementById('no-results');
-  const system = document.getElementById('filter-system');
-  const tool = document.getElementById('filter-tool');
-  const type = document.getElementById('filter-type');
+  const menu = document.getElementById('tag-menu');
   const clear = document.getElementById('clear-filters');
-  const activeTagBox = document.getElementById('active-tag');
-  const activeTagName = document.getElementById('active-tag-name');
+  const activeBox = document.getElementById('active-tag');
+  const activeName = document.getElementById('active-tag-name');
   const clearTag = document.getElementById('clear-tag');
-  if (!search || !grid || !count || !empty || !system || !tool || !type) return;
-
-  const normalize = (value) => String(value || '').normalize('NFD')
+  if (![search,grid,count,empty,menu,clear,activeBox,activeName,clearTag].every(Boolean)) return;
+  const normalize = value => String(value || '').normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
     .replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const aliases = {
-    'reconnaissance': 'recon', 'reconhecimento': 'recon', 'reccon': 'recon',
-    'ad': 'active directory', 'privesc': 'privilege escalation',
-    'escalacao': 'privilege escalation', 'senhas': 'passwords', 'senha': 'passwords'
-  };
-  const canonicalTag = (value) => {
-    const key = normalize(value);
-    return (aliases[key] || key).replace(/\s+/g, '-');
-  };
-  const availableSystems = ['linux', 'windows', 'macos', 'freebsd', 'android'];
-  const knownTools = new Set([
-    'bloodhound','cewl','crunch','cupp','evil-winrm','ffuf','gtfobins',
-    'hashcat','hydra','icacls','impacket','john','kerbrute','less',
-    'metasploit','meterpreter','mimikatz','msfvenom','netcat','netexec',
-    'nmap','openssl','powershell','powerview','privesccheck',
-    'proxychains','pspy','psexec','roguewinrm','rpcclient','secretsdump',
-    'socat','ssh','wes-ng','winpeas','xfreerdp'
-  ]);
-  const cards = [...grid.querySelectorAll('.post-card')].map(node => {
-    const tags = (node.dataset.tags || '').split('|').filter(Boolean);
-    return {node, tags, systemTags: tags.filter(tag => availableSystems.includes(tag)),
-      tools: tags.filter(tag => knownTools.has(tag)),
-      type: node.dataset.type || '', text: normalize(node.dataset.search + ' ' + node.textContent)};
-  });
-  function addOptions(select, values, names) {
-    values.sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    for (const value of values) {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = names[value] || value;
-      select.appendChild(option);
-    }
-  }
-  addOptions(system, [...new Set(cards.flatMap(card => card.systemTags))],
-    {linux: 'Linux', windows: 'Windows', macos: 'macOS', freebsd: 'FreeBSD', android: 'Android'});
-  addOptions(tool, [...new Set(cards.flatMap(card => card.tools))], {});
-  addOptions(type, [...new Set(cards.map(card => card.type).filter(Boolean))],
-    {walkthrough: 'Walkthrough', guia: 'Guia', tutorial: 'Tutorial'});
-
-  const params = new URL(window.location.href).searchParams;
+  const aliases = {reconnaissance:'recon', reconhecimento:'recon', reccon:'recon',
+    ad:'active directory', privesc:'privilege escalation', escalacao:'privilege escalation',
+    senhas:'passwords', senha:'passwords'};
+  const canonical = value => { const key = normalize(value); return aliases[key] || key; };
+  const cards = [...grid.querySelectorAll('.post-card')].map(node => ({
+    node, tags:(node.dataset.tags || '').split('|').filter(Boolean).map(canonical),
+    text:normalize(node.dataset.search + ' ' + node.textContent)
+  }));
+  const chips = [...menu.querySelectorAll('[data-tag]')];
+  const params = new URLSearchParams(location.search);
   search.value = params.get('q') || '';
-  system.value = params.get('os') || '';
-  tool.value = params.get('tool') || '';
-  type.value = params.get('tipo') || '';
-  let activeTag = canonicalTag(params.get('tag'));
-  if (activeTag && !cards.some(card => card.tags.includes(activeTag))) activeTag = '';
-  function matchesQuery(card, raw) {
-    if (!raw) return true;
-    const query = aliases[raw] || raw;
-    return query.split(' ').every(word => card.text.includes(aliases[word] || word));
-  }
+  let tag = canonical(params.get('tag'));
   function update() {
     const query = normalize(search.value);
+    const words = (aliases[query] || query).split(' ').filter(Boolean);
     let visible = 0;
     for (const card of cards) {
-      const matches = (!activeTag || card.tags.includes(activeTag)) &&
-        (!system.value || (system.value === 'none'
-          ? card.systemTags.length === 0 : card.systemTags.includes(system.value))) &&
-        (!tool.value || (tool.value === 'none'
-          ? card.tools.length === 0 : card.tools.includes(tool.value))) &&
-        (!type.value || card.type === type.value) && matchesQuery(card, query);
-      card.node.hidden = !matches;
-      if (matches) visible++;
+      const match = (!tag || card.tags.includes(tag)) && words.every(word => card.text.includes(aliases[word] || word));
+      card.node.hidden = !match;
+      if (match) visible++;
     }
     count.textContent = visible + ' de ' + cards.length + ' registros';
     empty.hidden = visible !== 0 || !cards.length;
-    activeTagBox.hidden = !activeTag;
-    if (activeTag) activeTagName.textContent = '#' + activeTag;
-    const current = new URL(window.location.href);
-    const next = current.searchParams;
-    const values = {q: search.value.trim(), os: system.value, tool: tool.value,
-      tipo: type.value, tag: activeTag};
-    for (const [key, value] of Object.entries(values)) {
-      if (value) next.set(key, value);
-      else next.delete(key);
+    activeBox.hidden = !tag;
+    activeName.textContent = tag ? '#' + tag : '';
+    clear.hidden = !tag && !search.value;
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(canonical(chip.dataset.tag) === tag));
+    const url = new URL(location.href);
+    for (const [key,value] of Object.entries({q:search.value.trim(),tag:tag.replace(/ /g,'-')})) {
+      if (value) url.searchParams.set(key,value); else url.searchParams.delete(key);
     }
-    window.history.replaceState(null, '', current.pathname + current.search + current.hash);
+    for (const old of ['os','tool','tipo']) url.searchParams.delete(old);
+    history.replaceState(null,'',url.pathname+url.search+url.hash);
   }
-  for (const select of [system, tool, type]) select.addEventListener('change', update);
-  search.addEventListener('input', update);
-  clear.addEventListener('click', () => {
-    search.value = ''; system.value = ''; tool.value = ''; type.value = ''; activeTag = '';
-    update(); search.focus();
+  search.addEventListener('input',update);
+  for (const chip of chips) chip.addEventListener('click',() => {
+    const selected = canonical(chip.dataset.tag); tag = tag === selected ? '' : selected;
+    menu.open = false; menu.querySelector('summary').focus(); update();
   });
-  clearTag.addEventListener('click', () => { activeTag = ''; update(); });
+  clear.addEventListener('click',() => {search.value=''; tag=''; update(); search.focus();});
+  clearTag.addEventListener('click',() => {tag=''; update(); search.focus();});
+  document.addEventListener('keydown',event => {if(event.key==='Escape' && menu.open){menu.open=false;menu.querySelector('summary').focus();}});
+  document.addEventListener('pointerdown',event => {if(menu.open && !menu.contains(event.target)) menu.open=false;});
   update();
 })();
