@@ -1091,12 +1091,12 @@ Com o `curl`, `SOCKS5 request granted` e `Connected` já provam que o TCP alcan�
 
 ### Posts relacionados
 
-- [Silent Monitor — SQLi, Command Injection e KeePass até root](https://redp4w.github.io/notes/silent-monitor-sqli-command-injection-keepass-root/) — outra cadeia SQLi → RCE → credenciais.
-- [Proxy — Active Directory e delegação Kerberos](https://redp4w.github.io/notes/proxy/) — enumeração e movimento no domínio.
-- [AD Authenticated Enumeration](https://redp4w.github.io/notes/ad-authenticated-enumeration/) — usuários, grupos e informações do diretório.
-- [AD Lateral Movement](https://redp4w.github.io/notes/ad-lateral-movement/) — movimentação lateral Windows.
-- [Bind e Reverse Shell](https://redp4w.github.io/notes/bind-reverse-shell/) — direção da conexão e diferenças práticas.
-- [Criando Wordlists](https://redp4w.github.io/notes/criando-wordlists/) — dicionários para ataques offline.
+- [Silent Monitor — SQLi, Command Injection e KeePass até root]({{ '/notes/silent-monitor-sqli-command-injection-keepass-root/' | relative_url }}) — outra cadeia SQLi → RCE → credenciais.
+- [Proxy — Active Directory e delegação Kerberos]({{ '/notes/proxy/' | relative_url }}) — enumeração e movimento no domínio.
+- [AD Authenticated Enumeration]({{ '/notes/ad-authenticated-enumeration/' | relative_url }}) — usuários, grupos e informações do diretório.
+- [AD Lateral Movement]({{ '/notes/ad-lateral-movement/' | relative_url }}) — movimentação lateral Windows.
+- [Bind e Reverse Shell]({{ '/notes/bind-reverse-shell/' | relative_url }}) — direção da conexão e diferenças práticas.
+- [Criando Wordlists]({{ '/notes/criando-wordlists/' | relative_url }}) — dicionários para ataques offline.
 
 ### Documentação e leituras externas
 

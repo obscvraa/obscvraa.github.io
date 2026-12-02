@@ -338,5 +338,5 @@ Em modelos consumidos por APIs externas, geralmente não existe um arquivo local
 - [SafeTensors](https://huggingface.co/docs/safetensors/index)
 - [OWASP — Riscos em LLMs](https://genai.owasp.org/llm-top-10/)
 - [OWASP — Prompt Injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
-- [Glossário técnico do redp4w](/glossario/)
+- [Glossário técnico de OBSCVЯA]({{ '/glossario/' | relative_url }})
 - [Silent Monitor — SQLi, Command Injection e KeePass](/notes/silent-monitor-sqli-command-injection-keepass-root/)

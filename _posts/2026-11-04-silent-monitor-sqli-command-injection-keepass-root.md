@@ -611,9 +611,9 @@ O ponto principal desta room foi observar **como uma vulnerabilidade levava à p
 
 ## 11. Referências e posts relacionados
 
-- [NexusCorp — Do Recon ao Root](https://redp4w.github.io/notes/nexuscorp-do-recon-ao-root/) — outra cadeia de acesso web, RCE e SSH.
-- [Linux Privilege Escalation — Cron, SUID e LD_PRELOAD](https://redp4w.github.io/notes/linux-cron-suid-ld-preload/) — outras formas de chegar a root.
-- [Criando Wordlists](https://redp4w.github.io/notes/criando-wordlists/) — dicionários utilizados em ataques de senha.
+- [NexusCorp — Do Recon ao Root]({{ '/notes/nexuscorp-do-recon-ao-root/' | relative_url }}) — outra cadeia de acesso web, RCE e SSH.
+- [Linux Privilege Escalation — Cron, SUID e LD_PRELOAD]({{ '/notes/linux-cron-suid-ld-preload/' | relative_url }}) — outras formas de chegar a root.
+- [Criando Wordlists]({{ '/notes/criando-wordlists/' | relative_url }}) — dicionários utilizados em ataques de senha.
 - [PortSwigger — SQL Injection](https://portswigger.net/web-security/sql-injection)
 - [PortSwigger — OS Command Injection](https://portswigger.net/web-security/os-command-injection)
 - [KeePassXC CLI — Manual](https://github.com/keepassxreboot/keepassxc/blob/develop/docs/man/keepassxc-cli.1.adoc)

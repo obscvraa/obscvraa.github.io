@@ -856,10 +856,10 @@ Usei a enumeração manual para aprender cada comando; uso o BloodHound para **o
 
 ### Referências e posts correlatos
 
-- [Proxy — SMB, contas de serviço e delegação Kerberos](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-22-proxy.md)
-- [Windows — armazenamento de credenciais e Mimikatz](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-21-windows-credential-stores.md)
-- [Lateral Movement em Active Directory](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-21-ad-lateral-movement.md)
-- [Checkmate — Quebrando senhas!](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-03-checkmate.md)
+- [Proxy — SMB, contas de serviço e delegação Kerberos]({{ '/notes/proxy/' | relative_url }})
+- [Windows — armazenamento de credenciais e Mimikatz]({{ '/notes/windows-credential-stores/' | relative_url }})
+- [Lateral Movement em Active Directory]({{ '/notes/ad-lateral-movement/' | relative_url }})
+- [Checkmate — Quebrando senhas!]({{ '/notes/checkmate/' | relative_url }})
 - [BloodHound CE — documentação](https://bloodhound.specterops.io/)
 - [Microsoft — módulo ActiveDirectory](https://learn.microsoft.com/en-us/powershell/module/activedirectory/)
 

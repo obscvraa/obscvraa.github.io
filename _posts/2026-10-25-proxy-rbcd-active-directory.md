@@ -671,8 +671,8 @@ A visibilidade depende de auditoria habilitada. Um evento isolado não prova com
 
 ### Material complementar
 
-- [Meu guia: Active Directory — Enumeração e Autenticação](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-19-ad-authenticated-enumeration.md)
-- [Meu walkthrough: Checkmate — Quebrando senhas!](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-03-checkmate.md)
+- [Meu guia: Active Directory — Enumeração e Autenticação]({{ '/notes/ad-authenticated-enumeration/' | relative_url }})
+- [Meu walkthrough: Checkmate — Quebrando senhas!]({{ '/notes/checkmate/' | relative_url }})
 - [Impacket — addcomputer.py](https://github.com/fortra/impacket/blob/master/examples/addcomputer.py)
 - [Impacket — rbcd.py](https://github.com/fortra/impacket/blob/master/examples/rbcd.py)
 - [Impacket — getST.py](https://github.com/fortra/impacket/blob/master/examples/getST.py)

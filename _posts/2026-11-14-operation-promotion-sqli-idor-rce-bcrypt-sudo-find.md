@@ -581,10 +581,10 @@ O principal ponto de melhoria foi o tratamento dos **403 Forbidden**. Em alguns 
 
 **Posts relacionados do meu blog:**
 
-- [Silent Monitor — SQLi, Command Injection e KeePass até root](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-11-04-silent-monitor-sqli-command-injection-keepass-root.md)
-- [Bind Shell e Reverse Shell — do Netcat ao Socat/TLS](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-07-bind-reverse-shell.md)
-- [O básico de custom wordlists](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-01-criando-wordlists.md)
-- [Linux Privilege Escalation](https://github.com/redp4w/redp4w.github.io/blob/main/_posts/2026-10-09-linux-privilege-escalation.md)
+- [Silent Monitor — SQLi, Command Injection e KeePass até root]({{ '/notes/silent-monitor-sqli-command-injection-keepass-root/' | relative_url }})
+- [Bind Shell e Reverse Shell — do Netcat ao Socat/TLS]({{ '/notes/bind-reverse-shell/' | relative_url }})
+- [O básico de custom wordlists]({{ '/notes/criando-wordlists/' | relative_url }})
+- [Linux Privilege Escalation]({{ '/notes/linux-privilege-escalation/' | relative_url }})
 
 ---
 

@@ -847,9 +847,9 @@ ps -eo user,pid,ppid,args
 
 ## Referências e posts relacionados
 
-- [Linux Privilege Escalation — Cron, SUID e LD_PRELOAD](https://redp4w.github.io/notes/linux-cron-suid-ld-preload/)
-- [Criando Wordlists](https://redp4w.github.io/notes/criando-wordlists/)
-- [Linux Jump — Do Recon ao Root](https://redp4w.github.io/notes/jump-recon-ftp-privesc/)
+- [Linux Privilege Escalation — Cron, SUID e LD_PRELOAD]({{ '/notes/linux-cron-suid-ld-preload/' | relative_url }})
+- [Criando Wordlists]({{ '/notes/criando-wordlists/' | relative_url }})
+- [Linux Jump — Do Recon ao Root]({{ '/notes/jump-recon-ftp-privesc/' | relative_url }})
 - [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/)
 - [OWASP — IDOR](https://owasp.org/www-community/attacks/Insecure_Direct_Object_Reference)
 - [PortSwigger — JWT attacks](https://portswigger.net/web-security/jwt)

@@ -743,9 +743,9 @@ Nesse caso, o `tar` recebe o argumento literal `.`, e não uma expansão de nome
 
 ## 11. Referências e posts relacionados
 
-- [Linux Privilege Escalation — Cron, SUID e LD_PRELOAD](https://redp4w.github.io/notes/linux-cron-suid-ld-preload/) — comparação: Cron executando diretamente um script gravável por outro usuário.
-- [NexusCorp — Do Recon ao Root](https://redp4w.github.io/notes/nexuscorp-do-recon-ao-root/) — outra cadeia de comprometimento com Cron e Bash SUID.
-- [Silent Monitor — SQLi, Command Injection e KeePass até root](https://redp4w.github.io/notes/silent-monitor-sqli-command-injection-keepass-root/) — exposição de credenciais e privilege escalation por outro caminho.
+- [Linux Privilege Escalation — Cron, SUID e LD_PRELOAD]({{ '/notes/linux-cron-suid-ld-preload/' | relative_url }}) — comparação: Cron executando diretamente um script gravável por outro usuário.
+- [NexusCorp — Do Recon ao Root]({{ '/notes/nexuscorp-do-recon-ao-root/' | relative_url }}) — outra cadeia de comprometimento com Cron e Bash SUID.
+- [Silent Monitor — SQLi, Command Injection e KeePass até root]({{ '/notes/silent-monitor-sqli-command-injection-keepass-root/' | relative_url }}) — exposição de credenciais e privilege escalation por outro caminho.
 - [PortSwigger Web Security Academy — SSRF](https://portswigger.net/web-security/ssrf) — exemplos e defesas contra SSRF.
 - [GNU tar Manual — Checkpoints](https://www.gnu.org/software/tar/manual/tar.html) — documentação de `--checkpoint` e `--checkpoint-action=exec`.
 - [GTFOBins — tar](https://gtfobins.github.io/gtfobins/tar/) — capacidades do tar em situações de abuso.
