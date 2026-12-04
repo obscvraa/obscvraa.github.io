@@ -1,6 +1,6 @@
 ---
 layout: archive
 title: Notas
-description: Um espaço para minhas anotações e guias.
+description: Anotações e guias de segurança da informação.
 permalink: /
 ---

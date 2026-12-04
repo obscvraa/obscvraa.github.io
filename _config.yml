@@ -1,8 +1,8 @@
 # Identidade pública: OBSCVЯA.
 title: 'OBSCVЯA // notes'
-description: 'Um espaço para minhas anotações e guias.'
+description: 'Anotações e guias de segurança da informação.'
 url: 'https://obscvraa.github.io'
-# GitHub Pages infere baseurl pelo nome do repositório (raiz ou projeto).
+baseurl: ''
 lang: pt-BR
 timezone: America/Sao_Paulo
 

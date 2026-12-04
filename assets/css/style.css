@@ -491,29 +491,34 @@ a.tag:hover { border-color: var(--accent); color: var(--accent); }
   .archive-results .section-heading { margin-bottom: 12px; }
 }
 
-/* 12 / Atmosfera noturna — camada decorativa, sem bloquear a leitura. */
-body { isolation: isolate; background: #090709; }
-.ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 88% 10%,#3c14211d,transparent 43%),linear-gradient(180deg,#0e090e,#080608 70%); }
-.ambient-moon { position: absolute; top: 72px; right: clamp(12px,3.5vw,68px); width: clamp(96px,15vw,205px); aspect-ratio: 1; border-radius: 50%; background: url("../images/brand/moon.svg") center/contain no-repeat; opacity: .33; }
-.ambient-fog { position: absolute; inset: 0; background: url("../images/brand/fog.svg") center bottom/cover no-repeat; opacity: .28; }
-.topbar { background: #0a080be8; }
+/* 12 / Atmosfera da lua de sangue — exclusiva da listagem de notas. */
+:root { --bg: #080607; --surface: #100a0c; --surface-2: #180d10; --stroke: #392026; --text: #f0ebea; --muted: #bdb1b3; --accent: #ff3748; --red: #ff3748; --accent-soft: #ff8290; }
+body { isolation: isolate; background: var(--bg); }
+.ambient-notes { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 0%,#41070c 0%,#17080b 31%,#080607 76%); }
+.ambient-notes .ambient-moon { position: absolute; left: 50%; top: 0; transform: translate(-50%,-63%); width: clamp(510px,72vw,1100px); aspect-ratio: 1; background: url("../images/brand/blood-moon.webp") center/contain no-repeat; opacity: .77; filter: drop-shadow(0 0 26px #e00b1b70) drop-shadow(0 0 68px #a809164a); }
+.ambient-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 8%,#ec17251f,transparent 57%),linear-gradient(180deg,transparent 10%,#08060755 46%,#080607b8 100%); }
+.ambient-notes .ambient-fog { position: absolute; inset: 0; background: url("../images/brand/fog.svg") center/cover no-repeat; opacity: .64; }
+.topbar { background: #080607ed; border-bottom-color: #3a2027; }
 .topbar-inner { min-height: 52px; }
 .brand { font-size: 17px; }
+.brand .prompt { text-shadow: none; }
 .main-content:has(.notes-intro) { padding-top: 17px; }
 .notes-intro { display: block; margin: 0 0 13px; }
 .identity-lockup { gap: 13px; min-height: 86px; }
 .mascot { width: 82px; height: 82px; object-fit: contain; mix-blend-mode: screen; flex: 0 0 auto; }
 .identity-lockup h1 { font-size: clamp(25px,3.4vw,36px); letter-spacing: .07em; }
-.identity-copy .motto { margin: 4px 0 3px; font-size: 10px; }
-.identity-copy .notes-description { margin: 0; font-size: 13px; }
+.identity-copy .motto { margin: 6px 0 0; font-size: 11px; }
 .notes-search { padding-block: 8px; }
 .archive-results { margin-top: 21px; }
+.archive-results .post-card p { color: var(--muted); }
+.archive-results .post-card h3, .archive-results .section-heading h2, .identity-lockup h1 { text-shadow: 0 2px 9px #080607; }
+.tag-menu summary { background: #08060791; }
 @media (max-width:650px) {
   .topbar-inner { min-height: 48px; padding-block: 9px; }
   .main-content:has(.notes-intro) { padding-top: 13px; }
   .mascot { width: 66px; height: 66px; }
   .identity-lockup { min-height: 72px; gap: 10px; }
-  .ambient-moon { top: 90px; opacity: .23; }
-  .ambient-fog { opacity: .19; }
+  .ambient-notes .ambient-moon { width: max(480px,95vw); transform: translate(-50%,-61%); opacity: .59; }
+  .ambient-notes .ambient-fog { opacity: .45; }
 }
 @media print { .ambient { display: none; } }

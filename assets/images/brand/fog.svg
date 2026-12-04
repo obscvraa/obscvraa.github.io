@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><defs>
-<filter id="haze" x="-20%" y="-70%" width="140%" height="240%"><feTurbulence type="fractalNoise" baseFrequency=".003 .011" numOctaves="4" seed="23" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="125" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="29"/></filter>
-<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#9d8b99" stop-opacity=".12"/><stop offset="1" stop-color="#8b7989" stop-opacity="0"/></linearGradient>
-</defs><g fill="url(#mist)" filter="url(#haze)"><path d="M-100 394Q210 304 480 440T1050 397T1550 400L1550 545Q1150 505 760 548T-100 560Z"/><path d="M-100 656Q220 538 480 638T1050 646T1550 590L1550 840Q1190 754 800 800T-100 830Z"/><path d="M-100 825Q190 690 520 780T1030 776T1550 755L1550 1000H-100Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<filter id="haze" x="-30%" y="-90%" width="160%" height="280%"><feTurbulence type="fractalNoise" baseFrequency=".0035 .012" numOctaves="5" seed="23" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="165" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="13"/></filter>
+<linearGradient id="light" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#85676e" stop-opacity=".08"/><stop offset=".48" stop-color="#c42432" stop-opacity=".38"/><stop offset="1" stop-color="#967c82" stop-opacity=".06"/></linearGradient>
+<linearGradient id="low" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8a747c" stop-opacity=".13"/><stop offset=".52" stop-color="#ab2030" stop-opacity=".17"/><stop offset="1" stop-color="#7b626a" stop-opacity=".08"/></linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" filter="url(#haze)">
+<path d="M-130 231 Q110 90 340 235 T790 202 T1150 170 T1560 160" stroke="url(#light)" stroke-width="42"/>
+<path d="M-90 352 Q170 275 420 325 T870 290 T1190 248 T1560 340" stroke="url(#light)" stroke-width="35"/>
+<path d="M-100 510 Q175 368 430 501 T910 458 T1550 441" stroke="url(#low)" stroke-width="45"/>
+<path d="M-120 720 Q220 567 490 673 T960 625 T1560 640" stroke="url(#low)" stroke-width="62"/>
+<path d="M-120 870 Q240 751 570 822 T1050 788 T1560 760" stroke="url(#low)" stroke-width="36"/>
+</g></svg>

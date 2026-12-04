@@ -24,10 +24,16 @@ jobs:
           test -f _site/assets/css/style.css
           test -f _site/assets/js/archive.js
           test -f _site/glossario/index.html
-          for asset in icon-32.png icon-192.png mascot-head.webp mascot-claw.webp banner.jpg moon.svg fog.svg; do
+          for asset in moon-32.png moon-192.png mascot-head.webp emblem.webp blood-moon.webp mascot.webp moon-icon.webp logo.webp fog.svg; do
             test -s "_site/assets/images/brand/$asset"
           done
-          grep -q 'Um espaço para minhas anotações e guias' _site/index.html
+          grep -q 'ambient-notes' _site/index.html
+          grep -q 'ambient-notes' _site/arquivo/index.html
+          if grep -q 'class="ambient ambient-notes"' _site/glossario/index.html; then exit 1; fi
+          if grep -q 'Um espaço para minhas anotações e guias' _site/index.html; then exit 1; fi
+          grep -q 'moon-32.png' _site/index.html
+          grep -q 'blood-moon.webp' _site/assets/css/style.css
+          python3 -c 'import json; from pathlib import Path; d=json.loads(Path("_site/latest.json").read_text()); assert all(p["url"].startswith("https://obscvraa.github.io/notes/") for p in d["posts"])'
           grep -q 'mascot-head.webp' _site/index.html
           python3 -m json.tool _site/latest.json >/dev/null
           node --check assets/js/archive.js
