@@ -35,6 +35,13 @@ jobs:
           grep -q 'blood-moon.webp' _site/assets/css/style.css
           python3 -c 'import json; from pathlib import Path; d=json.loads(Path("_site/latest.json").read_text()); assert all(p["url"].startswith("https://obscvraa.github.io/notes/") for p in d["posts"])'
           grep -q 'mascot-head.webp' _site/index.html
+          grep -q 'class="mirrored-r"' _site/index.html
+          grep -q 'class="motto-letters"' _site/index.html
+          grep -q 'aria-label="OBSCVЯA"' _site/index.html
+          test -s _site/assets/fonts/cinzel-variable.ttf
+          test -s _site/assets/fonts/inter-variable.woff2
+          test -s _site/assets/fonts/Cinzel-OFL.txt
+          test -s _site/assets/fonts/Inter-OFL.txt
           python3 -m json.tool _site/latest.json >/dev/null
           node --check assets/js/archive.js
           node --check assets/js/glossary.js

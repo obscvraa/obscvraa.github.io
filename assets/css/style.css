@@ -2,7 +2,7 @@
    OBSCVЯA / SECURITY NOTES
    Manutenção rápida: altere as cores e o tamanho máximo da página em :root.
    O HTML está em _layouts/ e _includes/; os artigos ficam em _posts/.
-   Não depende de frameworks, fontes externas nem de tema do GitHub Pages.
+   Não depende de frameworks, serviços externos de fontes nem de tema do GitHub Pages.
    ====================================================================== */
 
 /* 01 / Tema e reset ----------------------------------------------- */
@@ -18,7 +18,7 @@
   --red: #ff4058; 
   --accent-soft: #ff8998;
   --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
-  --sans: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --max-width: 1160px;
 }
 * { box-sizing: border-box; }
@@ -522,3 +522,53 @@ body { isolation: isolate; background: var(--bg); }
   .ambient-notes .ambient-fog { opacity: .45; }
 }
 @media print { .ambient { display: none; } }
+
+/* 13 / Tipografia da marca: fontes locais e lema justificado. */
+@font-face {
+  font-family: 'Cinzel';
+  src: url('../fonts/cinzel-variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/inter-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+.notes-intro { display: flex; justify-content: center; }
+.identity-lockup { width: fit-content; max-width: 100%; margin-inline: auto; justify-content: center; gap: 15px; }
+.identity-copy { display: grid; grid-template-columns: max-content; justify-items: stretch; }
+.identity-lockup h1 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(25px, 4.2vw, 38px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: .035em;
+  white-space: nowrap;
+  margin: 0;
+}
+.mirrored-r { display: inline-block; transform: scaleX(-1); }
+.identity-copy .motto {
+  position: relative;
+  width: 0;
+  min-width: 100%;
+  margin: 6px 0 0;
+  font: 500 11px/1.45 var(--sans);
+  letter-spacing: 0;
+  color: var(--accent-soft);
+}
+.motto-letters { display: flex; align-items: baseline; justify-content: space-between; width: 100%; white-space: nowrap; }
+.motto-space { flex: 0 0 .32em; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 650px) {
+  .identity-lockup { gap: 10px; }
+  .identity-lockup h1 { font-size: clamp(21px, 6vw, 32px); }
+  .identity-copy .motto { font-size: 9px; }
+}
+@media (max-width: 360px) {
+  .identity-lockup .mascot { width: 52px; height: 52px; }
+  .identity-lockup { gap: 8px; }
+}
