@@ -882,7 +882,7 @@ Também ficaram algumas dicas práticas para os próximos pentests:
 - [TryHackMe — Include](https://tryhackme.com/room/include)
 - [OWASP — SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
 - [OWASP — Path Traversal Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Path_Traversal_Prevention_Cheat_Sheet.html)
-- [Injectics — SQL Injection, Stacked SQLi e SSTI no Twig](/injectics-sqli-stacked-ssti-twig-rce/)
-- [Operation Promotion — SQLi, IDOR e Command Injection](/operation-promotion-sqli-idor-rce-bcrypt-sudo-find/)
+- [Injectics — SQL Injection, Stacked SQLi e SSTI no Twig](/notes/injectics-sqli-stacked-ssti-twig-rce/)
+- [Operation Promotion — SQLi, IDOR e Command Injection](/notes/operation-promotion-sqli-idor-rce-bcrypt-sudo-find/)
 
 Este foi um bom exercício para ligar os conceitos estudados: não bastava descobrir uma vulnerabilidade; era preciso entender **o que ela permitia fazer** e como combiná-la com a próxima.
