@@ -14,7 +14,7 @@ layout: default
   </aside>
   <article class="article-page">
   <nav class="breadcrumb" aria-label="Caminho"><a href="{{ '/' | relative_url }}">~/notes</a><span>/</span>{{ page.slug | escape }}</nav>
-  <div class="article-meta"><span class="status-dot" aria-hidden="true"></span>{{ page.date | date: '%d.%m.%Y' }}{% if page.categories.size > 0 %}<span class="meta-separator">/</span>{{ page.categories | join: ' · ' | escape }}{% endif %}<span class="meta-separator">/</span>~{{ page.content | number_of_words | divided_by: 200 | plus: 1 }} min</div>
+  <div class="article-meta"><span class="status-dot" aria-hidden="true"></span>{{ page.date | date: '%d.%m.%Y' }}{% if page.categories.size > 0 %}<span class="meta-separator">/</span>{{ page.categories | join: ' · ' | escape }}{% endif %}{% unless page.categories contains 'guia' %}<span class="meta-separator">/</span>~{{ page.content | number_of_words | divided_by: 200 | plus: 1 }} min{% endunless %}</div>
   <!-- O título H1 fica no corpo Markdown do artigo existente; evita duplicá-lo. -->
   <div class="article-content prose">{{ content }}</div>
   <div class="article-footer">
