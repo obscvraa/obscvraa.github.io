@@ -3,13 +3,11 @@ layout: post
 title: "Guia: Nano e terminal Linux"
 description: "Atalhos práticos do GNU Nano e Bash, edição de arquivos, busca e substituição, histórico, controle de processos e clipboard no WSL."
 date: 2026-12-10
-categories: [tutorial]
+categories: [guia]
 tags: [linux, terminal, bash, nano, readline, wsl, sed, grep, productivity]
 ---
 
 # Guia: Nano e terminal Linux
-
-Durante os estudos de Linux e os laboratórios do TryHackMe, é comum precisar editar um script, trocar um IP em várias linhas ou corrigir um comando grande sem digitar tudo novamente. Reuni aqui os atalhos e comandos que considero mais úteis para consultar nessas situações.
 
 Os exemplos consideram GNU Nano com atalhos tradicionais, Bash com Readline no modo Emacs (padrão) e ferramentas GNU, como as disponíveis no Ubuntu e no WSL.
 
