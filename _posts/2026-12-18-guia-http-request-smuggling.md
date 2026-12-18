@@ -297,17 +297,17 @@ O status 101 isolado não basta: o proxy deve validar os campos e o estado do ha
 
 **Como ocorre:** Client-Side Desync é uma dessincronização entre navegador e servidor. Um servidor responde antes de consumir o corpo de uma requisição; o navegador mantém a conexão e a requisição seguinte pode ser interpretada junto com os bytes pendentes.
 
-**Exemplo de requisição normal para teste autorizado:**
+**Exemplo de teste em um servidor local autorizado:**
 
 ```javascript
 fetch('http://localhost:5000/', {
   method: 'POST',
-  body: 'teste',
+  body: 'GET /health HTTP/1.1\\r\\nX-Test: x',
   mode: 'cors'
 });
 ```
 
-O código envia um POST comum; sozinho, não demonstra vulnerabilidade. A confirmação depende de observar se a resposta foi enviada antes de o servidor consumir o corpo e se a conexão foi reutilizada incorretamente. CORS não é uma mitigação de desync; cookies e políticas do navegador dependem da origem, credenciais e atributos configurados.
+O corpo contém bytes que parecem uma segunda linha HTTP/1.1. A chamada sozinha não confirma CSD: verifique se o servidor responde antes de consumir o corpo e se o navegador reutiliza a conexão. Use um host de laboratório; não inclua dados de sessão ou destinos de terceiros.
 
 **Onde está a vulnerabilidade:** servidor ou framework que mantém uma conexão reutilizável após resposta antecipada sem descartar o corpo.
 
