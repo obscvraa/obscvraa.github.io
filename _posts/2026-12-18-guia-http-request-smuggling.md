@@ -26,6 +26,8 @@ HTTP Request Smuggling é uma classe de vulnerabilidades em que componentes de u
 11. [Diagnóstico e mitigação](#diagnostico)
 12. [Consulta rápida](#consulta)
 13. [Referências](#referencias)
+14. [Exemplos e mitigação por variante](#14-exemplos-de-interpretação-e-mitigação-por-variante)
+15. [Interpretação de evidências](#15-como-interpretar-evidências)
 
 <a id="fundamentos"></a>
 
@@ -264,3 +266,144 @@ A investigação deve começar pela arquitetura, não por combinações aleatór
 - [RFC 6455 — WebSocket Protocol](https://www.rfc-editor.org/rfc/rfc6455)
 - [CWE-444 — Inconsistent Interpretation of HTTP Requests](https://cwe.mitre.org/data/definitions/444.html)
 - [CVE-2022-29361](https://www.cve.org/CVERecord?id=CVE-2022-29361)
+
+## 14. Exemplos de interpretação e mitigação por variante
+
+Os exemplos abaixo são representações conceituais de logs e fluxos. Uma divergência observada precisa ser correlacionada com a configuração e com os registros de ambos os componentes.
+
+### CL.TE
+
+**Onde está a falha** O intermediário delimita a mensagem por Content-Length e o servidor seguinte considera Transfer-Encoding.
+
+**Exemplo de diagnóstico** O proxy registra uma mensagem completa. O servidor registra o término do corpo antes do ponto registrado pelo proxy. Os bytes restantes podem afetar a mensagem seguinte.
+
+**Mitigação** Rejeitar mensagens com CL e TE simultâneos. A RFC 9112 determina precedência de TE e exige remoção de CL antes de encaminhar quando um intermediário opta por processar a mensagem. Encerrar conexões com framing inválido.
+
+### TE.CL
+
+**Onde está a falha** O proxy interpreta a codificação de transferência e o servidor seguinte utiliza o tamanho declarado em CL.
+
+**Exemplo de diagnóstico** O registro do proxy indica término de um corpo chunked. O back-end contabiliza um tamanho diferente e pode aguardar bytes adicionais.
+
+**Mitigação** Aplicar a mesma política de framing em todos os saltos e reconstruir a mensagem de saída sem campos conflitantes.
+
+### TE.TE
+
+**Onde está a falha** Componentes divergem ao interpretar valores de Transfer-Encoding inválidos ou duplicados. Um deles pode ignorar TE.
+
+**Exemplo de diagnóstico** Um salto registra codificação inválida enquanto o outro registra chunked para a mesma mensagem.
+
+**Mitigação** Rejeitar codificações inválidas e combinações ambíguas. Padronizar versões e configurações dos parsers.
+
+### CL.0 e 0.CL
+
+**Onde está a falha** Um componente considera o corpo vazio enquanto outro considera o tamanho declarado. A ordem identifica a interpretação do primeiro e do segundo componente.
+
+**Exemplo de diagnóstico** Um endpoint responde antes de consumir o corpo, mantendo a conexão aberta. Em 0.CL, o servidor seguinte pode aguardar dados e provocar timeout.
+
+**Mitigação** Consumir integralmente o corpo conforme o framing ou fechar a conexão antes de reutilizá-la. Revisar respostas antecipadas e redirecionamentos.
+
+### Desync por timeout
+
+**Onde está a falha** Um componente considera concluída uma mensagem após um timeout e mantém a conexão reutilizável.
+
+**Exemplo de diagnóstico** Um registro mostra timeout de leitura e outro mostra reutilização posterior da conexão incompleta.
+
+**Mitigação** Descartar conexões com mensagens incompletas e alinhar políticas de timeout entre os componentes.
+
+### H2.CL
+
+**Onde está a falha** A tradução HTTP/2 para HTTP/1.1 preserva um Content-Length incompatível com os dados recebidos.
+
+**Exemplo de diagnóstico** Os frames contêm uma quantidade de bytes diferente da declarada no header.
+
+**Mitigação** Validar o comprimento dos frames DATA e rejeitar mensagens inconsistentes antes de encaminhar. Preferir HTTP/2 de ponta a ponta quando viável.
+
+### H2.TE
+
+**Onde está a falha** O intermediário aceita ou encaminha indevidamente Transfer-Encoding em uma mensagem HTTP/2.
+
+**Exemplo de diagnóstico** Um log HTTP/2 contém um campo proibido que aparece no tráfego HTTP/1.1 de saída.
+
+**Mitigação** Rejeitar campos proibidos em HTTP/2 e validar a mensagem produzida na conversão. O campo TE com valor trailers tem tratamento específico.
+
+### H2.0 e desync no processamento HTTP/2
+
+**Onde está a falha** Um componente recebe uma mensagem HTTP/2 com conteúdo e outro a trata como vazia após a tradução ou o processamento.
+
+**Exemplo de diagnóstico** A entrada contém DATA e o registro do servidor de origem indica corpo vazio.
+
+**Mitigação** Validar o conteúdo durante a tradução e assegurar consumo ou encerramento seguro das conexões. Revisar o tratamento de streams cancelados.
+
+### CRLF Injection e request splitting
+
+**Onde está a falha** Dados de um campo são convertidos indevidamente em delimitadores de linhas HTTP/1.1.
+
+**Exemplo de diagnóstico** Um único campo de entrada aparece como múltiplos campos nos logs do servidor seguinte.
+
+**Mitigação** Rejeitar CR e LF em valores de campos onde são proibidos. Usar bibliotecas de serialização HTTP e validar a saída.
+
+### h2c Smuggling
+
+**Onde está a falha** Um proxy encaminha uma negociação de protocolo sem manter os controles esperados sobre o tráfego subsequente.
+
+**Exemplo de diagnóstico** A política do proxy registra apenas a requisição inicial e o servidor registra outras rotas no túnel.
+
+**Mitigação** Desabilitar upgrades h2c legados quando desnecessários e aplicar autorização no servidor de origem. O uso histórico do token h2c para Upgrade foi descontinuado na RFC 9113.
+
+### WebSocket Smuggling
+
+**Onde está a falha** O proxy estabelece um túnel após uma negociação inválida ou confia em uma resposta 101 produzida indevidamente.
+
+**Exemplo de diagnóstico** O proxy registra upgrade enquanto a aplicação continua processando HTTP.
+
+**Mitigação** Validar o handshake e a resposta 101 no contexto esperado, restringir upgrades às rotas necessárias e impedir propagação indevida de respostas externas. Uma lista de versões permitidas isoladamente é insuficiente.
+
+### Browser Desync
+
+**Onde está a falha** O servidor responde sem consumir o corpo completo e reutiliza a conexão com o navegador.
+
+**Exemplo de diagnóstico** A navegação recebe uma resposta inesperada após uma resposta antecipada. A correlação com logs é necessária para confirmar a causa.
+
+**Mitigação** Atualizar o servidor, consumir o corpo ou encerrar a conexão e corrigir falhas de XSS que possam ampliar o impacto.
+
+### Request Tunneling
+
+**Onde está a falha** Um túnel ou uma tradução deixa mensagens subsequentes fora dos controles HTTP esperados no proxy.
+
+**Exemplo de diagnóstico** O back-end registra uma rota que não aparece nos registros de autorização do proxy.
+
+**Mitigação** Aplicar autorização no back-end, restringir túneis e revisar a inspeção após mudanças de protocolo.
+
+### Response Queue Poisoning e Web Cache Poisoning
+
+**Onde está a falha** Uma resposta é associada à requisição ou à chave de cache incorreta. São impactos possíveis de diferentes falhas de processamento.
+
+**Exemplo de diagnóstico** A URL de um arquivo estático retorna conteúdo correspondente a outro recurso.
+
+**Mitigação** Descartar respostas excedentes, impedir reutilização de conexões dessincronizadas e revisar chaves e políticas de cache. Invalidar objetos afetados após corrigir a origem.
+
+### Response Splitting
+
+**Onde está a falha** Dados não confiáveis são incorporados a uma resposta sem validação e alteram sua estrutura.
+
+**Exemplo de diagnóstico** Um valor fornecido pela aplicação aparece como um campo adicional de resposta.
+
+**Mitigação** Validar valores de headers e usar APIs de resposta que rejeitem caracteres de controle. A falha pode ocorrer independentemente de request smuggling.
+
+## 15. Como interpretar evidências
+
+| Evidência | Verificação defensiva |
+|---|---|
+| HTTP 400 | Conferir motivo da rejeição e fechamento da conexão |
+| HTTP 502 ou 504 | Correlacionar erros e timeouts dos dois componentes |
+| HTTP 101 | Conferir negociação e protocolo efetivamente estabelecido |
+| Resposta inesperada | Correlacionar identificadores, rota e chave de cache |
+| Diferença de contagem | Considerar retries, cache e conexões reutilizadas |
+
+Nenhum desses sinais confirma sozinho uma vulnerabilidade.
+
+## Referências adicionais
+
+- [PortSwigger Research — HTTP desync](https://portswigger.net/research/http1-must-die)
+- [RFC 9114 — HTTP/3](https://www.rfc-editor.org/rfc/rfc9114)
