@@ -237,12 +237,16 @@ Esta mensagem é válida porque o comprimento declarado e o conteúdo coincidem.
 
 **Como ocorre:** um valor controlado pelo cliente contém CR ou LF e é inserido sem validação em um cabeçalho HTTP/1.1. Esses bytes passam a criar linhas ou cabeçalhos adicionais.
 
-**Exemplo de teste de validação:**
+**Exemplo de payload representado para um teste local:**
 
 ```text
-Entrada do usuário: note + CR (0x0D) + LF (0x0A) + X-Test: value
-Comportamento esperado: rejeitar a entrada ou codificar os bytes como dado
+POST /hello HTTP/2
+Host: app.example
+Content-Length: 0
+Foo: bar\r\nHost: app.example\r\n\r\nGET /health HTTP/1.1\r\nX-Test: x\r\n\r\n
 ```
+
+A sequência escapada mostra CRLF inserido no valor de Foo. Em um proxy vulnerável, essa quebra pode virar novas linhas HTTP/1.1 e separar uma segunda requisição. O caminho `/health` é apenas um destino inofensivo para laboratório; as sequências `\r\n` representam bytes de controle, não texto que deva ser aceito como valor de cabeçalho.
 
 Em uma cadeia HTTP/2→HTTP/1, o gateway também precisa bloquear caracteres de controle antes de serializar cabeçalhos.
 
