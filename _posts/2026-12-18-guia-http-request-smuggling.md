@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Guia: HTTP Request Smuggling"
-description: "Conceitos, exemplos de interpretação e mitigação de HTTP desync."
+description: "Variantes, exemplos HTTP, causas e mitigação."
 date: 2026-12-18
 categories: [guia]
 tags: [http, http2, request-smuggling, desync, websocket, proxy, seguranca-web]
@@ -9,60 +9,67 @@ tags: [http, http2, request-smuggling, desync, websocket, proxy, seguranca-web]
 
 # Guia: HTTP Request Smuggling
 
-HTTP Request Smuggling ocorre quando componentes discordam sobre os limites ou a interpretação de mensagens HTTP. A divergência pode afetar a associação de respostas, a autorização e o cache.
+HTTP Request Smuggling é uma divergência na interpretação de mensagens HTTP entre componentes. Pode comprometer autorização, integridade de respostas e cache.
 
 ## Fundamentos
 
-- **CL** significa Content-Length, comprimento em bytes.
-- **TE** significa Transfer-Encoding, codificação de transferência.
-- **0** indica que o componente considera o corpo vazio.
-- **H2** identifica HTTP/2.
-- A ordem nas variantes indica a interpretação do primeiro e do segundo componente.
-
 ```text
-Cliente → Proxy → Servidor de origem
-          ↓             ↓
-       Framing A     Framing B
+Cliente → CDN/WAF → Reverse Proxy → Back-end
 ```
+
+| Termo | Significado |
+|---|---|
+| CL | Content-Length: comprimento em bytes |
+| TE | Transfer-Encoding: codificação de transferência |
+| 0 | Corpo considerado vazio |
+| H2 | HTTP/2: frames e streams |
+| CRLF | Delimitador de linha HTTP/1.1 (dois bytes) |
+| Keep-Alive | Reutilização de conexão |
+| Framing | Delimitação de mensagens |
+
+A ordem CL.TE indica o critério do primeiro e do segundo componente. HTTP/2 usa frames e END_STREAM; Content-Length, quando presente, deve corresponder ao conteúdo. Pipelining envia requisições sem esperar cada resposta; multiplexação H2 usa streams independentes.
+
+Os exemplos são requisições de controle válidas ou representações de testes internos, não payloads de exploração. Os comandos cURL pressupõem um serviço local disponível; -i inclui headers, -d envia dados via POST e --http1.1/--http2 selecionam o protocolo.
 
 ## Índice
 
-1. [CL.TE](#variante-1)
-2. [TE.CL](#variante-2)
-3. [TE.TE](#variante-3)
-4. [CL.0](#variante-4)
-5. [0.CL](#variante-5)
-6. [Desync por timeout](#variante-6)
-7. [H2.CL](#variante-7)
-8. [H2.TE](#variante-8)
-9. [H2.0](#variante-9)
-10. [CRLF Injection / Request Splitting](#variante-10)
-11. [h2c Smuggling](#variante-11)
-12. [WebSocket Smuggling](#variante-12)
-13. [Browser Desync](#variante-13)
-14. [Request Tunneling](#variante-14)
-15. [Response Queue Poisoning](#variante-15)
-16. [Web Cache Poisoning](#variante-16)
-17. [Response Splitting](#variante-17)
-
-Os exemplos representam logs e interpretações. A presença de erros ou timeouts isolados não confirma uma vulnerabilidade.
+- [CL.TE](#variante-1)
+- [TE.CL](#variante-2)
+- [TE.TE](#variante-3)
+- [CL.0](#variante-4)
+- [0.CL](#variante-5)
+- [Pause-based Desync](#variante-6)
+- [H2.CL](#variante-7)
+- [H2.TE](#variante-8)
+- [H2.0](#variante-9)
+- [CRLF Injection / Request Splitting](#variante-10)
+- [h2c Smuggling](#variante-11)
+- [WebSocket Smuggling](#variante-12)
+- [Browser Desync (CSD)](#variante-13)
+- [Request Tunneling](#variante-14)
+- [Response Queue Poisoning](#variante-15)
+- [Web Cache Poisoning](#variante-16)
+- [Response Splitting](#variante-17)
 
 <a id="variante-1"></a>
 
 ## CL.TE
 
-**Conceito** — O proxy usa Content-Length e o servidor usa Transfer-Encoding.
+**Como ocorre:** O front-end delimita pelo Content-Length; o back-end interpreta Transfer-Encoding. A falha está na discordância entre parsers sobre o fim do corpo.
 
-**Vulnerabilidade** — Os dois componentes delimitam o mesmo corpo de formas diferentes.
+**Exemplo**
 
-**Exemplo de interpretação**
+```http
+POST /example HTTP/1.1
+Host: example.test
+Content-Length: 5
 
-```text
-Proxy: corpo completo por CL
-Servidor: corpo encerrado por TE
+hello
 ```
 
-**Mitigação** — Rejeitar CL e TE simultâneos e fechar conexões ambíguas.
+Este é o formato CL normal. Se outro componente utilizar framing TE incompatível, os limites podem divergir.
+
+**Mitigação:** Rejeitar framing ambíguo; se houver encaminhamento conforme RFC 9112, remover CL e processar TE corretamente. Fechar conexões ambíguas.
 
 ---
 
@@ -70,18 +77,24 @@ Servidor: corpo encerrado por TE
 
 ## TE.CL
 
-**Conceito** — O proxy usa Transfer-Encoding e o servidor usa Content-Length.
+**Como ocorre:** O front-end interpreta chunked; o back-end utiliza CL. O corpo codificado e o conteúdo decodificado têm tamanhos diferentes.
 
-**Vulnerabilidade** — O comprimento declarado diverge do término da codificação.
+**Exemplo**
 
-**Exemplo de interpretação**
+```http
+POST /example HTTP/1.1
+Host: example.test
+Transfer-Encoding: chunked
 
-```text
-Proxy: fim por chunked
-Servidor: aguarda bytes por CL
+5
+hello
+0
+
 ```
 
-**Mitigação** — Uniformizar o processamento e remover campos conflitantes antes do encaminhamento.
+O chunk contém cinco bytes de conteúdo; os delimitadores também ocupam bytes no transporte. O receptor não deve confundir esses comprimentos. As linhas representam CRLF, incluindo a linha vazia final.
+
+**Mitigação:** Decodificar e reconstruir mensagens com framing consistente; rejeitar conflitos.
 
 ---
 
@@ -89,18 +102,20 @@ Servidor: aguarda bytes por CL
 
 ## TE.TE
 
-**Conceito** — Os componentes interpretam Transfer-Encoding de formas diferentes.
+**Como ocorre:** Os dois componentes suportam TE, mas discordam sobre sua sintaxe ou validade.
 
-**Vulnerabilidade** — Um parser aceita uma codificação que o outro rejeita ou ignora.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Proxy: TE válido
-Servidor: TE inválido
+Transfer-Encoding: chunked
+
+Parser A: aceita codificação válida
+Parser B: deve aceitar a mesma codificação
 ```
 
-**Mitigação** — Rejeitar valores inválidos ou ambíguos em todos os saltos.
+O exemplo é um controle válido. Valores inválidos não devem provocar fallback silencioso para outro framing.
+
+**Mitigação:** Validar a gramática dos campos e rejeitar codificações ambíguas.
 
 ---
 
@@ -108,18 +123,17 @@ Servidor: TE inválido
 
 ## CL.0
 
-**Conceito** — O primeiro componente considera o tamanho declarado e o segundo considera o corpo vazio.
+**Como ocorre:** O primeiro componente reconhece o corpo; o segundo ignora seu conteúdo e pode deixar bytes pendentes.
 
-**Vulnerabilidade** — O servidor responde sem consumir o corpo e reutiliza a conexão.
+**Exemplo**
 
-**Exemplo de interpretação**
-
-```text
-Proxy: corpo de 5 bytes
-Servidor: corpo de 0 bytes
+```bash
+curl --http1.1 -i -d 'hello' http://localhost:8000/example
 ```
 
-**Mitigação** — Consumir o corpo integralmente ou fechar a conexão.
+POST normal com cinco bytes. Mesmo quando a rota rejeita o método, o servidor precisa consumir o corpo ou fechar a conexão.
+
+**Mitigação:** Consumir o corpo conforme framing ou fechar a conexão antes de reutilizá-la.
 
 ---
 
@@ -127,37 +141,38 @@ Servidor: corpo de 0 bytes
 
 ## 0.CL
 
-**Conceito** — O primeiro componente considera o corpo vazio e o segundo espera o tamanho declarado.
+**Como ocorre:** O primeiro componente considera a mensagem sem corpo; o segundo espera conteúdo conforme CL.
 
-**Vulnerabilidade** — O servidor aguarda dados que o intermediário considera ausentes.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Proxy: corpo de 0 bytes
-Servidor: aguarda 5 bytes
+Caso de teste interno:
+corpo reconhecido pelo primeiro parser: ausente
+segundo parser: espera conteúdo
 ```
 
-**Mitigação** — Validar o framing e descartar conexões incompletas.
+A diferença pode bloquear a leitura ou comprometer a delimitação posterior.
+
+**Mitigação:** Validar framing antes de encaminhar; descartar conexões incompletas.
 
 ---
 
 <a id="variante-6"></a>
 
-## Desync por timeout
+## Pause-based Desync
 
-**Conceito** — Uma mensagem incompleta sofre timeout durante a leitura.
+**Como ocorre:** Uma resposta antecipada ou timeout deixa uma mensagem incompleta em conexão reutilizável.
 
-**Vulnerabilidade** — A conexão permanece reutilizável após a interrupção da leitura.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Leitura: timeout
-Conexão: reutilizada indevidamente
+Teste unitário de leitura:
+entrada incompleta → timeout → conexão fechada
 ```
 
-**Mitigação** — Fechar a conexão quando a leitura do corpo falhar.
+A falha ocorre quando o último estado é reutilizável em vez de fechado.
+
+**Mitigação:** Encerrar conexões após timeout de leitura ou erro de framing.
 
 ---
 
@@ -165,18 +180,21 @@ Conexão: reutilizada indevidamente
 
 ## H2.CL
 
-**Conceito** — A tradução de HTTP/2 preserva um comprimento incompatível.
+**Como ocorre:** Na tradução H2 para H1, o comprimento declarado pode divergir dos dados dos frames DATA.
 
-**Vulnerabilidade** — O comprimento declarado difere dos dados dos frames.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-HTTP/2: 5 bytes DATA
-Header: comprimento 0
+:method: POST
+:path: /example
+content-length: 5
+DATA: hello
+END_STREAM
 ```
 
-**Mitigação** — Validar content-length antes de encaminhar e rejeitar divergências.
+Representação decodificada de HTTP/2 válido, não bytes de rede. O comprimento precisa coincidir com os dados.
+
+**Mitigação:** Rejeitar mensagens com comprimento inconsistente e validar a tradução.
 
 ---
 
@@ -184,18 +202,18 @@ Header: comprimento 0
 
 ## H2.TE
 
-**Conceito** — Um campo Transfer-Encoding proibido atravessa a tradução.
+**Como ocorre:** Um campo Transfer-Encoding proibido em H2 chega indevidamente ao parser HTTP/1.1.
 
-**Vulnerabilidade** — O servidor HTTP/1.1 pode interpretar o campo como framing.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Entrada HTTP/2: transfer-encoding presente
-Validação: rejeitar
+HTTP/2 — campo permitido:
+te: trailers
 ```
 
-**Mitigação** — Rejeitar campos proibidos e validar a mensagem HTTP/1.1 gerada.
+TE: trailers não é Transfer-Encoding. A distinção é importante durante a conversão.
+
+**Mitigação:** Rejeitar Transfer-Encoding em H2 e campos proibidos; validar a saída H1.
 
 ---
 
@@ -203,18 +221,17 @@ Validação: rejeitar
 
 ## H2.0
 
-**Conceito** — Um componente considera vazio um corpo HTTP/2 recebido.
+**Como ocorre:** O corpo recebido em HTTP/2 é ignorado por um componente posterior.
 
-**Vulnerabilidade** — O conteúdo é ignorado durante o processamento ou tradução.
+**Exemplo**
 
-**Exemplo de interpretação**
-
-```text
-Entrada: DATA presente
-Saída: corpo vazio
+```bash
+curl --http2 -i -d 'hello' https://localhost:8443/example
 ```
 
-**Mitigação** — Validar o processamento dos frames e encerrar conexões inconsistentes.
+Requisição normal para serviço local com HTTP/2 e certificado confiável. O corpo deve ser tratado corretamente mesmo em respostas antecipadas.
+
+**Mitigação:** Validar tradução, consumo do corpo e encerramento de conexões.
 
 ---
 
@@ -222,18 +239,20 @@ Saída: corpo vazio
 
 ## CRLF Injection / Request Splitting
 
-**Conceito** — Caracteres de controle são interpretados como delimitadores.
+**Como ocorre:** Dados de campos são serializados indevidamente como delimitadores HTTP/1.1.
 
-**Vulnerabilidade** — Dados de um campo passam a alterar a estrutura HTTP/1.1.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Entrada: valor com controle inválido
-Saída: campo adicional inesperado
+X-Note: hello
+
+CR = 0x0D
+LF = 0x0A
 ```
 
-**Mitigação** — Rejeitar CR e LF em valores de headers e usar serialização segura.
+O header normal possui um valor textual. Caracteres de controle dentro do valor não podem virar novas linhas de protocolo.
+
+**Mitigação:** Rejeitar CR/LF em valores de campos; usar serializadores HTTP seguros.
 
 ---
 
@@ -241,18 +260,18 @@ Saída: campo adicional inesperado
 
 ## h2c Smuggling
 
-**Conceito** — Um upgrade legado permite um túnel HTTP/2 sem inspeção esperada.
+**Como ocorre:** Um upgrade legado para HTTP/2 sem TLS pode deixar o tráfego posterior fora da política do proxy.
 
-**Vulnerabilidade** — O proxy encaminha a negociação e perde visibilidade das rotas seguintes.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Proxy: registra negociação
-Origem: registra rotas adicionais
+Cliente → proxy → origem
+Protocolo: HTTP/2 sem TLS (h2c)
 ```
 
-**Mitigação** — Desabilitar upgrades desnecessários e autorizar cada rota na origem.
+HTTP/2 sem TLS não é por si só vulnerável. A falha está no encaminhamento inseguro da negociação e na ausência de autorização posterior.
+
+**Mitigação:** Desabilitar upgrades legados desnecessários; aplicar autorização na origem.
 
 ---
 
@@ -260,37 +279,37 @@ Origem: registra rotas adicionais
 
 ## WebSocket Smuggling
 
-**Conceito** — Uma negociação de protocolo pode criar um túnel indevido.
+**Como ocorre:** Um túnel é criado sem negociação válida ou mediante confiança indevida em resposta externa, inclusive em cenários associados a SSRF.
 
-**Vulnerabilidade** — O proxy confia em um upgrade inválido ou em resposta inadequadamente propagada.
+**Exemplo**
 
-**Exemplo de interpretação**
-
-```text
-Proxy: túnel ativo
-Origem: continua em HTTP
+```http
+HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
 ```
 
-**Mitigação** — Validar a negociação, restringir rotas e corrigir SSRF e autorização.
+Trecho ilustrativo de resposta de upgrade, não handshake completo. O status 101 sozinho não comprova uma negociação válida.
+
+**Mitigação:** Validar handshake completo e estado do protocolo; restringir rotas e corrigir SSRF.
 
 ---
 
 <a id="variante-13"></a>
 
-## Browser Desync
+## Browser Desync (CSD)
 
-**Conceito** — O navegador reutiliza uma conexão cujo fluxo foi dessincronizado pelo servidor.
+**Como ocorre:** O servidor HTTP responde sem consumir o corpo e o navegador reutiliza a conexão. Não exige necessariamente proxy.
 
-**Vulnerabilidade** — O servidor responde cedo e deixa dados não consumidos.
+**Exemplo**
 
-**Exemplo de interpretação**
-
-```text
-Servidor: resposta antecipada
-Navegador: conexão reutilizada
+```bash
+curl --http1.1 -i --data 'hello' http://localhost:8000/example
 ```
 
-**Mitigação** — Consumir o corpo ou fechar a conexão e atualizar o servidor.
+Controle de POST comum; cURL não reproduz o comportamento do navegador. Uma resposta antecipada não prova CSD. XSS pode ampliar o impacto.
+
+**Mitigação:** Consumir corpo ou fechar conexão; atualizar servidor e corrigir XSS. HttpOnly reduz exposição direta de cookies.
 
 ---
 
@@ -298,83 +317,89 @@ Navegador: conexão reutilizada
 
 ## Request Tunneling
 
-**Conceito** — Mensagens em um túnel podem escapar dos controles esperados.
+**Como ocorre:** Uma requisição vista pelo front-end corresponde a mais de uma mensagem processada na origem; não exige necessariamente compartilhamento de conexão entre usuários.
 
-**Vulnerabilidade** — O intermediário inspeciona a negociação inicial e deixa de avaliar tráfego posterior.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Proxy: rota inicial autorizada
-Origem: rota adicional registrada
+Invariante esperado:
+1 requisição autorizada → 1 resposta correspondente
 ```
 
-**Mitigação** — Aplicar autorização na origem e limitar os protocolos de túnel.
+Uma divergência deve ser investigada correlacionando registros e considerando retries e respostas informativas.
+
+**Mitigação:** Validar framing e tradução; aplicar autorização na origem e rejeitar respostas excedentes.
 
 ---
 
+## Impactos e falhas relacionadas
+
 <a id="variante-15"></a>
 
-## Response Queue Poisoning
+### Response Queue Poisoning
 
-**Conceito** — Respostas são associadas às requisições pendentes incorretamente.
+**Como ocorre:** Impacto de desync em que respostas são associadas às requisições erradas.
 
-**Vulnerabilidade** — Uma resposta excedente altera a sequência esperada.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Requisição A: resposta A
-Requisição B: resposta inesperada
+Esperado: A → resposta A; B → resposta B
+Anomalia: B → resposta A
 ```
 
-**Mitigação** — Descartar dados excedentes e encerrar conexões dessincronizadas.
+Exemplo de associação incorreta, não técnica de exploração.
+
+**Mitigação:** Descartar conexões dessincronizadas e respostas excedentes.
 
 ---
 
 <a id="variante-16"></a>
 
-## Web Cache Poisoning
+### Web Cache Poisoning
 
-**Conceito** — Uma resposta incorreta é armazenada sob uma chave de cache.
+**Como ocorre:** Impacto possível quando conteúdo incorreto é armazenado sob uma chave de cache.
 
-**Vulnerabilidade** — A associação incorreta pode decorrer de desync ou de outras falhas de cache.
-
-**Exemplo de interpretação**
+**Exemplo**
 
 ```text
-Chave: recurso A
-Conteúdo: recurso B
+Chave: /style.css
+Esperado: text/css
+Anomalia: conteúdo de outro recurso
 ```
 
-**Mitigação** — Validar associação e políticas de cache, corrigir a origem e invalidar objetos afetados.
+A divergência também pode ter causas independentes de smuggling.
+
+**Mitigação:** Corrigir desync, revisar chaves e políticas de cache e invalidar objetos afetados.
 
 ---
 
 <a id="variante-17"></a>
 
-## Response Splitting
+### Response Splitting
 
-**Conceito** — Dados não validados alteram a estrutura de uma resposta.
+**Como ocorre:** Falha relacionada, mas independente: dados não confiáveis alteram a estrutura da resposta.
 
-**Vulnerabilidade** — Caracteres de controle podem ser interpretados como delimitadores de headers.
+**Exemplo**
 
-**Exemplo de interpretação**
+```http
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Content-Length: 5
 
-```text
-Header: valor inválido
-Resultado: campo adicional
+hello
 ```
 
-**Mitigação** — Rejeitar caracteres de controle em headers de resposta.
+Resposta normal. Valores de headers não devem conter delimitadores injetados pela aplicação.
+
+**Mitigação:** Usar APIs de resposta que validem campos e rejeitem caracteres de controle.
 
 ---
 
 ## Referências
 
-- [RFC 9112 — HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112)
-- [RFC 9113 — HTTP/2](https://www.rfc-editor.org/rfc/rfc9113)
-- [RFC 9114 — HTTP/3](https://www.rfc-editor.org/rfc/rfc9114)
+- [RFC 9112 — HTTP/1.1, seções 6 e 11](https://datatracker.ietf.org/doc/html/rfc9112)
+- [RFC 9113 — HTTP/2, seção 8](https://datatracker.ietf.org/doc/html/rfc9113)
 - [RFC 6455 — WebSocket](https://www.rfc-editor.org/rfc/rfc6455)
-- [CWE-444 — Interpretação inconsistente de HTTP](https://cwe.mitre.org/data/definitions/444.html)
-- [PortSwigger Research — HTTP desync](https://portswigger.net/research/http1-must-die)
+- [PortSwigger — HTTP Request Smuggling](https://portswigger.net/kb/issues/00200140_http-request-smuggling)
+- [PortSwigger — Client-side desync](https://portswigger.net/kb/issues/00200141_client-side-desync)
+- [CWE-444](https://cwe.mitre.org/data/definitions/444.html)
