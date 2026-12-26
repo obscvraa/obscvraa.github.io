@@ -495,7 +495,7 @@ a.tag:hover { border-color: var(--accent); color: var(--accent); }
 :root { --bg: #080607; --surface: #100a0c; --surface-2: #180d10; --stroke: #392026; --text: #f0ebea; --muted: #bdb1b3; --accent: #ff3748; --red: #ff3748; --accent-soft: #ff8290; }
 body { isolation: isolate; background: var(--bg); }
 .ambient-notes { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 0%,#41070c 0%,#17080b 31%,#080607 76%); }
-.ambient-notes .ambient-moon { position: absolute; left: 50%; top: 0; transform: translate(-50%,-63%); width: clamp(510px,72vw,1100px); aspect-ratio: 1; background: url("../images/brand/blood-moon.webp") center/contain no-repeat; opacity: .77; filter: drop-shadow(0 0 26px #e00b1b70) drop-shadow(0 0 68px #a809164a); }
+.ambient-notes .ambient-moon { position: absolute; left: 50%; top: 0; transform: translate(-50%,-63%); width: clamp(510px,72vw,1100px); aspect-ratio: 1; background: url("../images/brand/banner.webp") center/contain no-repeat; opacity: .77; filter: drop-shadow(0 0 26px #e00b1b70) drop-shadow(0 0 68px #a809164a); }
 .ambient-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 8%,#ec17251f,transparent 57%),linear-gradient(180deg,transparent 10%,#08060755 46%,#080607b8 100%); }
 .ambient-notes .ambient-fog { position: absolute; inset: 0; background: url("../images/brand/fog.svg") center/cover no-repeat; opacity: .64; }
 .topbar { background: #080607ed; border-bottom-color: #3a2027; }
