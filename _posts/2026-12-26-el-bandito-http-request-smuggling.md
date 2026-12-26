@@ -104,6 +104,26 @@ O endpoint /isOnline?url= realizava uma requisição HTTP para o endereço infor
 python3 lab_server.py
 ~~~
 
+Para o teste do falso upgrade, o servidor intermediário precisava responder com 101 Switching Protocols:
+
+~~~python
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        print(self.requestline)
+        for name, value in self.headers.items():
+            print(f"{name}: {value}")
+
+        self.send_response(101, "Switching Protocols")
+        self.send_header("Upgrade", "websocket")
+        self.send_header("Connection", "Upgrade")
+        self.end_headers()
+
+server = HTTPServer(("0.0.0.0", 5555), Handler)
+server.serve_forever()
+~~~
+
 O servidor recebeu requisições do alvo com User-Agent: okhttp/4.9.3, confirmando que a conexão era feita pelo backend:
 
 ~~~text
